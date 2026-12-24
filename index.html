@@ -1,0 +1,148 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SalonAsistan</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f5fa;color:#172033}
+header{background:#172554;color:white;padding:22px}
+header h1{margin:0}
+header p{margin:7px 0 0;color:#dbeafe}
+nav{display:flex;overflow:auto;background:white;padding:10px;gap:7px;position:sticky;top:0}
+nav button{border:0;padding:12px;border-radius:9px;background:#e8edff;color:#172554;white-space:nowrap}
+nav button.secili{background:#2563eb;color:white}
+main{padding:14px;max-width:750px;margin:auto}
+.panel,.kutu{background:white;padding:16px;border-radius:14px;margin-bottom:13px}
+.kartlar{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kutu small{color:#667085}
+.kutu strong{display:block;font-size:23px;margin-top:8px}
+h2{font-size:19px}
+input,textarea{width:100%;padding:12px;margin:6px 0 13px;border:1px solid #ccd3df;border-radius:9px;font-size:16px}
+label{font-size:14px;font-weight:bold}
+.ekle{width:100%;padding:13px;border:0;border-radius:9px;background:#2563eb;color:white;font-size:16px;font-weight:bold}
+.kayit{border-top:1px solid #eee;padding:12px 0}
+.sil{padding:7px 12px;border:1px solid #ddd;border-radius:7px;background:white}
+.bolum{display:none}.aktif{display:block}
+</style>
+</head>
+<body>
+<header>
+<h1>SalonAsistan</h1>
+<p>Güzellik ve kuaför salonları için işletme yönetimi</p>
+</header>
+<nav>
+<button class="secili" onclick="ac('ana',this)">Ana Sayfa</button>
+<button onclick="ac('randevu',this)">Randevular</button>
+<button onclick="ac('musteri',this)">Müşteriler</button>
+<button onclick="ac('hizmet',this)">Hizmetler</button>
+<button onclick="ac('kasa',this)">Kasa</button>
+</nav>
+<main>
+<section id="ana" class="bolum aktif">
+<div class="kartlar">
+<div class="kutu"><small>Bugünkü randevu</small><strong id="sayR">0</strong></div>
+<div class="kutu"><small>Müşteri sayısı</small><strong id="sayM">0</strong></div>
+<div class="kutu"><small>Hizmet sayısı</small><strong id="sayH">0</strong></div>
+<div class="kutu"><small>Toplam gelir</small><strong id="sayK">0 TL</strong></div>
+</div>
+<div class="panel"><h2>Hoş geldiniz!</h2>SalonAsistan ile randevularınızı, müşterilerinizi ve işletme gelirinizi takip edebilirsiniz.</div>
+</section>
+
+<section id="randevu" class="bolum">
+<div class="panel">
+<h2>Randevu oluştur</h2>
+<form id="formR">
+<label>Müşteri adı</label><input name="ad" required>
+<label>Telefon</label><input name="tel" type="tel">
+<label>Randevu tarihi</label><input name="tarih" type="date" required>
+<label>Randevu saati</label><input name="saat" type="time" required>
+<label>Hizmet</label><input name="hizmet">
+<button class="ekle">Randevuyu kaydet</button>
+</form>
+</div>
+<div class="panel"><h2>Randevu listesi</h2><div id="listeR"></div></div>
+</section>
+
+<section id="musteri" class="bolum">
+<div class="panel">
+<h2>Müşteri ekle</h2>
+<form id="formM">
+<label>Ad soyad</label><input name="ad" required>
+<label>Telefon</label><input name="tel" type="tel">
+<button class="ekle">Müşteriyi kaydet</button>
+</form>
+</div>
+<div class="panel"><h2>Müşteriler</h2><div id="listeM"></div></div>
+</section>
+
+<section id="hizmet" class="bolum">
+<div class="panel">
+<h2>Hizmet ekle</h2>
+<form id="formH">
+<label>Hizmet adı</label><input name="ad" required>
+<label>Fiyat (TL)</label><input name="fiyat" type="number" min="0" required>
+<button class="ekle">Hizmeti kaydet</button>
+</form>
+</div>
+<div class="panel"><h2>Hizmet listesi</h2><div id="listeH"></div></div>
+</section>
+
+<section id="kasa" class="bolum">
+<div class="panel">
+<h2>Gelir ekle</h2>
+<form id="formK">
+<label>Açıklama</label><input name="aciklama" required>
+<label>Tutar (TL)</label><input name="tutar" type="number" min="0" required>
+<label>Tarih</label><input name="tarih" type="date" required>
+<button class="ekle">Geliri kaydet</button>
+</form>
+</div>
+<div class="panel"><h2>Gelir kayıtları</h2><div id="listeK"></div></div>
+</section>
+</main>
+<script>
+const anahtar={R:"saR",M:"saM",H:"saH",K:"saK"};
+function oku(t){return JSON.parse(localStorage.getItem(anahtar[t])||"[]")}
+function yaz(t,a){localStorage.setItem(anahtar[t],JSON.stringify(a));guncelle()}
+function ac(id,buton){
+document.querySelectorAll(".bolum").forEach(x=>x.classList.remove("aktif"));
+document.getElementById(id).classList.add("aktif");
+document.querySelectorAll("nav button").forEach(x=>x.classList.remove("secili"));
+buton.classList.add("secili");
+}
+function temiz(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function liste(id,t,metin){
+let a=oku(t),el=document.getElementById(id);
+el.innerHTML=a.length?a.map((x,i)=>'<div class="kayit"><b>'+temiz(metin(x))+'</b><br><button class="sil" onclick="kayitSil(\''+t+'\','+i+')">Sil</button></div>').join(""):"Henüz kayıt yok.";
+}
+function kayitSil(t,i){let a=oku(t);a.splice(i,1);yaz(t,a)}
+function formBagla(id,t,alanlar){
+document.getElementById(id).addEventListener("submit",function(e){
+e.preventDefault();let f=new FormData(e.target),o={};
+alanlar.forEach(x=>o[x]=f.get(x));
+let a=oku(t);a.push(o);yaz(t,a);e.target.reset();alert("Kayıt başarıyla eklendi.");
+});
+}
+formBagla("formR","R",["ad","tel","tarih","saat","hizmet"]);
+formBagla("formM","M",["ad","tel"]);
+formBagla("formH","H",["ad","fiyat"]);
+formBagla("formK","K",["aciklama","tutar","tarih"]);
+function guncelle(){
+let r=oku("R"),m=oku("M"),h=oku("H"),k=oku("K");
+let bugun=new Date().toLocaleDateString("en-CA");
+document.getElementById("sayR").textContent=r.filter(x=>x.tarih===bugun).length;
+document.getElementById("sayM").textContent=m.length;
+document.getElementById("sayH").textContent=h.length;
+document.getElementById("sayK").textContent=k.reduce((s,x)=>s+Number(x.tutar),0).toLocaleString("tr-TR")+" TL";
+liste("listeR","R",x=>x.tarih+" "+x.saat+" - "+x.ad+" - "+x.hizmet);
+liste("listeM","M",x=>x.ad+" - "+x.tel);
+liste("listeH","H",x=>x.ad+" - "+x.fiyat+" TL");
+liste("listeK","K",x=>x.tarih+" - "+x.aciklama+" - "+x.tutar+" TL");
+}
+guncelle();
+</script>
+</body>
+</html>
